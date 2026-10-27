@@ -5,6 +5,8 @@
 const GA_MEASUREMENT_ID = "G-TX3DPNKSF9";
 
 let analyticsInitialized = false;
+let analyticsDenied = false;
+const pendingAnalyticsEvents = []; // события, ожидающие согласия/загрузки GA4 (только в памяти)
 const consentBanner = document.getElementById("consentBanner");
 const acceptAnalyticsButton = document.getElementById("acceptAnalytics");
 const rejectAnalyticsButton = document.getElementById("rejectAnalytics");
@@ -19,7 +21,12 @@ function showToast(message) {
 
 function sendAnalyticsEvent(eventName, parameters = {}) {
   // Не отправляем адреса, имена, телефоны или иные персональные данные в GA4.
-  if (!analyticsInitialized || typeof window.gtag !== "function") return;
+  if (analyticsDenied) return;
+  if (!analyticsInitialized || typeof window.gtag !== "function") {
+    // Согласия ещё нет или GA4 загружается: ждём в памяти, ничего не отправляя.
+    if (pendingAnalyticsEvents.length < 50) pendingAnalyticsEvents.push([eventName, parameters]);
+    return;
+  }
   window.gtag("event", eventName, parameters);
 }
 
@@ -47,6 +54,10 @@ function initializeAnalytics() {
   googleScript.onload = () => {
     window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: true });
     analyticsInitialized = true;
+    while (pendingAnalyticsEvents.length) {
+      const [name, params] = pendingAnalyticsEvents.shift();
+      window.gtag("event", name, params);
+    }
     showToast("Google Analytics 4 подключён. Можно проверять события в отчёте реального времени.");
   };
   googleScript.onerror = () => showToast("Не удалось загрузить Google Analytics. Проверьте интернет и Measurement ID.");
@@ -57,8 +68,13 @@ function saveAnalyticsChoice(allowed) {
   // Демонстрационное сохранение выбора в текущей вкладке; отказ не запускает GA.
   sessionStorage.setItem("taxigo_analytics_consent", allowed ? "granted" : "denied");
   consentBanner.hidden = true;
-  if (allowed) initializeAnalytics();
-  else showToast("Аналитика отключена для этой демонстрационной сессии.");
+  if (allowed) {
+    initializeAnalytics();
+  } else {
+    analyticsDenied = true;
+    pendingAnalyticsEvents.length = 0;
+    showToast("Аналитика отключена для этой демонстрационной сессии.");
+  }
 }
 
 acceptAnalyticsButton.addEventListener("click", () => saveAnalyticsChoice(true));
@@ -69,6 +85,8 @@ if (savedConsent === "granted") {
   initializeAnalytics();
 } else if (savedConsent !== "denied") {
   consentBanner.hidden = false;
+} else {
+  analyticsDenied = true;
 }
 
 // Калькулятор демонстрационной стоимости.

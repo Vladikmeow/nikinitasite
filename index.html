@@ -1,17 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  
- <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-TX3DPNKSF9"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-TX3DPNKSF9');
-</script>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Демонстрационный сайт заказа такси с учебной интеграцией Google Analytics 4.">
@@ -26,15 +15,15 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="Такси Go — главная"><span class="brand-mark">G</span> такси<span class="brand-dot">go</span></a>
     <nav aria-label="Главная навигация">
-      <a href="#how">Как это работает</a>
-      <a href="#tariffs">Тарифы</a>
-      <a href="#order">Заказать</a>
+      <a href="#how" data-ga-event="click_nav" data-ga-label="Как это работает">Как это работает</a>
+      <a href="#tariffs" data-ga-event="click_nav" data-ga-label="Тарифы">Тарифы</a>
+      <a href="#order" data-ga-event="click_nav" data-ga-label="Заказать">Заказать</a>
     </nav>
     <a class="phone" href="tel:+78005553535">8 800 555-35-35</a>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero" data-ga-section="hero">
       <div class="hero-copy">
         <div class="eyebrow"><span class="status-dot"></span> Городские поездки без лишних ожиданий</div>
         <h1>Ваш город.<br><span>Ваш маршрут.</span><br>Ваше такси.</h1>
@@ -69,7 +58,7 @@
       </div>
     </section>
 
-    <section class="booking section" id="order">
+    <section class="booking section" id="order" data-ga-section="order">
       <div class="section-heading">
         <div><span class="eyebrow">Быстрый заказ</span><h2>Куда едем?</h2></div>
         <p>Заполните поля и нажмите «Рассчитать». Заказ существует только в демонстрации.</p>
@@ -106,7 +95,7 @@
       </form>
     </section>
 
-    <section class="tariffs section" id="tariffs">
+    <section class="tariffs section" id="tariffs" data-ga-section="tariffs">
       <div class="section-heading"><div><span class="eyebrow">Выберите свой комфорт</span><h2>Тарифы для каждой поездки</h2></div></div>
       <div class="tariff-grid">
         <button class="tariff-card selected" data-tariff="Эконом" type="button"><span class="tariff-icon">↗</span><span class="tariff-name">Эконом</span><strong>от 100 ₽</strong><small>Практично на каждый день</small><span class="tariff-select">Выбрать тариф</span></button>
@@ -115,7 +104,7 @@
       </div>
     </section>
 
-    <section class="how section" id="how">
+    <section class="how section" id="how" data-ga-section="how">
       <div class="section-heading"><div><span class="eyebrow">Всего три шага</span><h2>Просто. Быстро. Удобно.</h2></div></div>
       <div class="steps">
         <article><span>01</span><h3>Укажите маршрут</h3><p>Введите начальную и конечную точки поездки.</p></article>
@@ -125,7 +114,7 @@
     </section>
   </main>
 
-  <footer><a class="brand" href="#"><span class="brand-mark">G</span> такси<span class="brand-dot">go</span></a><span>   HTML, CSS, JavaScript и GA4</span><a href="#order">Рассчитать поездку ↑</a></footer>
+  <footer data-ga-section="footer"><a class="brand" href="#"><span class="brand-mark">G</span> такси<span class="brand-dot">go</span></a><span>   HTML, CSS, JavaScript и GA4</span><a href="#order" data-ga-event="click_footer_cta" data-ga-label="Рассчитать поездку (футер)">Рассчитать поездку ↑</a></footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <aside id="consentBanner" class="consent-banner" aria-label="Настройки аналитики" hidden>
@@ -133,5 +122,6 @@
     <div class="consent-actions"><button id="acceptAnalytics" class="button button-dark" type="button">Разрешить</button><button id="rejectAnalytics" class="button button-light" type="button">Не сейчас</button></div>
   </aside>
   <script src="script.js"></script>
+  <script src="analytics-events.js"></script>
 </body>
 </html>

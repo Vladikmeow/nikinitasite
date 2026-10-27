@@ -3,7 +3,8 @@
 ## Состав проекта
 - `index.html` — разметка сайта.
 - `styles.css` — оформление и адаптация под мобильные устройства.
-- `script.js` — калькулятор стоимости и события GA4.
+- `script.js` — калькулятор стоимости, загрузка GA4 после согласия и основные события.
+- `analytics-events.js` — дополнительные события: клики, прокрутка, время, секции, формы и др.
 
 ## Запуск
 1. Распакуйте архив в отдельную папку.
@@ -50,3 +51,29 @@
 - Настройка сайта: https://support.google.com/analytics/answer/14183469?hl=ru
 - События GA4: https://developers.google.com/analytics/devguides/collection/ga4/events
 - DebugView: https://support.google.com/analytics/answer/7201382?hl=ru
+
+## Дополнительные события (analytics-events.js)
+Файл подключается после `script.js` и отправляет события через `sendAnalyticsEvent()`, поэтому до согласия пользователя ничего не уходит в GA4 (события ждут в памяти, при отказе удаляются). Сам тег GA4 грузится только из `script.js`, дублировать сниппет gtag в `<head>` не нужно.
+
+| Событие | Когда срабатывает | Параметры |
+|---|---|---|
+| `click_element` | клик по кнопке или ссылке без своего `data-ga-event` | `element_tag`, `element_id`, `element_text`, `page_path` |
+| `click_nav` | клик по пункту меню | `event_label` |
+| `click_footer_cta` | клик по ссылке в футере | `event_label` |
+| `click_phone` / `click_email` | ссылки `tel:` и `mailto:` | `link_text` |
+| `click_outbound` / `download_click` | внешняя ссылка / скачивание файла | `link_url`, `link_domain`, `file_name` |
+| `scroll_depth` | прокрутка 25, 50, 75, 90, 100 % | `percent_scrolled` |
+| `time_on_page` | 10, 30, 60, 120, 300 с активного времени | `seconds` |
+| `section_view` | блок с `data-ga-section` виден на 40 % | `section_name` |
+| `form_begin` / `form_send` | первый фокус в форме / отправка | `form_id` |
+| `copy_text` | копирование текста | `text_length` |
+| `js_error` / `image_error` | ошибки скрипта / битая картинка | `error_message`, `image_src` |
+| `page_hidden` | уход со вкладки | `active_seconds`, `max_scroll` |
+
+Свои события без правки скрипта: атрибут `data-ga-event="имя" data-ga-label="подпись"` на элементе или вызов `trackEvent('имя', { параметр: 'значение' })`.
+
+Отладка: откройте сайт с `?ga_debug=1`, события появятся в консоли и в GA4 → «Администратор» → «DebugView».
+
+Чтобы параметры (`element_text`, `section_name`, `percent_scrolled` и др.) были видны в отчётах, зарегистрируйте их как пользовательские параметры: GA4 → «Администратор» → «Специальные определения» → «Создать специальный параметр» (область «Событие»). Без этого они видны только в DebugView и в выгрузке в BigQuery.
+
+Имена событий не совпадают с автособытиями расширенных измерений GA4 (`scroll`, `click`, `file_download`, `form_start`, `form_submit`), поэтому дублей нет.
