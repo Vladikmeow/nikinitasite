@@ -66,11 +66,11 @@
       <form id="rideForm" class="booking-card">
         <div class="route-fields">
           <label>Откуда
-            <span class="input-wrap"><span class="input-icon origin">●</span><input id="fromAddress" name="from" type="text" placeholder="Например, Центральный вокзал" required maxlength="120"></span>
+            <span class="input-wrap"><span class="input-icon origin">●</span><input id="fromAddress" class="ym-disable-keys" name="from" type="text" placeholder="Например, Центральный вокзал" required maxlength="120"></span>
           </label>
           <div class="route-line" aria-hidden="true"></div>
           <label>Куда
-            <span class="input-wrap"><span class="input-icon destination">◆</span><input id="toAddress" name="to" type="text" placeholder="Например, Городской парк" required maxlength="120"></span>
+            <span class="input-wrap"><span class="input-icon destination">◆</span><input id="toAddress" class="ym-disable-keys" name="to" type="text" placeholder="Например, Городской парк" required maxlength="120"></span>
           </label>
         </div>
         <div class="booking-options">
@@ -91,7 +91,7 @@
           <p id="estimateHint">Стоимость появится после расчёта маршрута.</p>
           <button class="button button-dark" type="button" id="orderButton" disabled>Подтвердить демо-заказ</button>
         </div>
-        <p class="privacy-note">Не вводите реальные персональные данные. Адреса маршрута используются только в браузере и не отправляются в Google Analytics.</p>
+        <p class="privacy-note">Не вводите реальные персональные данные. Адреса маршрута используются только в браузере и не отправляются в аналитику.</p>
       </form>
     </section>
 
@@ -118,7 +118,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <aside id="consentBanner" class="consent-banner" aria-label="Настройки аналитики" hidden>
-    <div><strong>Помогите улучшить сервис</strong><p>Разрешить Google Analytics собирать статистику посещений и взаимодействий? Адреса поездок в аналитику не передаются.</p></div>
+    <div><strong>Помогите улучшить сервис</strong><p>Разрешить Google Analytics и Яндекс Метрике собирать статистику посещений и взаимодействий? Адреса поездок в аналитику не передаются.</p></div>
     <div class="consent-actions"><button id="acceptAnalytics" class="button button-dark" type="button">Разрешить</button><button id="rejectAnalytics" class="button button-light" type="button">Не сейчас</button></div>
   </aside>
   <script src="script.js"></script>

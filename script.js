@@ -3,9 +3,13 @@
 // 2. Замените значение ниже на Measurement ID вида G-XXXXXXXXXX.
 // 3. Для демонстрации аналитика запускается только после согласия пользователя.
 const GA_MEASUREMENT_ID = "G-TX3DPNKSF9";
+const METRIKA_COUNTER_ID = 115012288;
+const ANALYTICS_CONSENT_KEY = "taxigo_analytics_consent";
+const ANALYTICS_CONSENT_GRANTED = "granted-ga4-metrika";
 
 let analyticsInitialized = false;
 let analyticsDenied = false;
+let metrikaInitialized = false;
 const pendingAnalyticsEvents = []; // события, ожидающие согласия/загрузки GA4 (только в памяти)
 const consentBanner = document.getElementById("consentBanner");
 const acceptAnalyticsButton = document.getElementById("acceptAnalytics");
@@ -64,12 +68,41 @@ function initializeAnalytics() {
   document.head.appendChild(googleScript);
 }
 
+function initializeMetrika() {
+  if (metrikaInitialized) return;
+  metrikaInitialized = true;
+
+  window.ym = window.ym || function () {
+    (window.ym.a = window.ym.a || []).push(arguments);
+  };
+  window.ym.l = Date.now();
+  window.ym(METRIKA_COUNTER_ID, "init", {
+    ssr: true,
+    webvisor: true,
+    clickmap: true,
+    ecommerce: "dataLayer",
+    referrer: document.referrer,
+    url: window.location.href,
+    accurateTrackBounce: true,
+    trackLinks: true
+  });
+
+  const metrikaScript = document.createElement("script");
+  metrikaScript.async = true;
+  metrikaScript.src = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_COUNTER_ID}`;
+  document.head.appendChild(metrikaScript);
+}
+
+function sendMetrikaGoal(goalId) {
+  if (metrikaInitialized) window.ym(METRIKA_COUNTER_ID, "reachGoal", goalId);
+}
+
 function saveAnalyticsChoice(allowed) {
-  // Демонстрационное сохранение выбора в текущей вкладке; отказ не запускает GA.
-  sessionStorage.setItem("taxigo_analytics_consent", allowed ? "granted" : "denied");
+  sessionStorage.setItem(ANALYTICS_CONSENT_KEY, allowed ? ANALYTICS_CONSENT_GRANTED : "denied");
   consentBanner.hidden = true;
   if (allowed) {
     initializeAnalytics();
+    initializeMetrika();
   } else {
     analyticsDenied = true;
     pendingAnalyticsEvents.length = 0;
@@ -80,9 +113,10 @@ function saveAnalyticsChoice(allowed) {
 acceptAnalyticsButton.addEventListener("click", () => saveAnalyticsChoice(true));
 rejectAnalyticsButton.addEventListener("click", () => saveAnalyticsChoice(false));
 
-const savedConsent = sessionStorage.getItem("taxigo_analytics_consent");
-if (savedConsent === "granted") {
+const savedConsent = sessionStorage.getItem(ANALYTICS_CONSENT_KEY);
+if (savedConsent === ANALYTICS_CONSENT_GRANTED) {
   initializeAnalytics();
+  initializeMetrika();
 } else if (savedConsent !== "denied") {
   consentBanner.hidden = false;
 } else {
@@ -155,6 +189,7 @@ rideForm.addEventListener("submit", event => {
   orderButton.disabled = false;
 
   // Намеренно не передаём fromAddress/toAddress в параметры GA4.
+  sendMetrikaGoal("calculate_price");
   sendAnalyticsEvent("calculate_price", {
     tariff_name: tariff.name,
     distance_km: distance,
@@ -166,6 +201,7 @@ rideForm.addEventListener("submit", event => {
 orderButton.addEventListener("click", () => {
   if (!lastCalculation) return;
 
+  sendMetrikaGoal("order_submit");
   sendAnalyticsEvent("order_submit", {
     tariff_name: lastCalculation.tariffName,
     distance_km: lastCalculation.distanceKm,
