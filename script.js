@@ -1,13 +1,11 @@
-// === Google Analytics 4 ===
-// 1. Создайте ресурс GA4 и веб-поток.
-// 2. Замените значение ниже на Measurement ID вида G-XXXXXXXXXX.
-// 3. Для демонстрации аналитика запускается только после согласия пользователя.
-const GA_MEASUREMENT_ID = "G-TX3DPNKSF9";
+// Контейнер GTM и Метрика загружаются только после согласия пользователя.
+const GTM_CONTAINER_ID = "GTM-KD3XRC88";
 const METRIKA_COUNTER_ID = 115012288;
 const ANALYTICS_CONSENT_KEY = "taxigo_analytics_consent";
 const ANALYTICS_CONSENT_GRANTED = "granted-ga4-metrika";
 
 let analyticsInitialized = false;
+let analyticsLoading = false;
 let analyticsDenied = false;
 let metrikaInitialized = false;
 const pendingAnalyticsEvents = []; // события, ожидающие согласия/загрузки GA4 (только в памяти)
@@ -35,37 +33,37 @@ function sendAnalyticsEvent(eventName, parameters = {}) {
 }
 
 function initializeAnalytics() {
-  if (analyticsInitialized) return;
-
-  if (!/^G-[A-Z0-9]+$/i.test(GA_MEASUREMENT_ID) || GA_MEASUREMENT_ID === "G-XXXXXXXXXX") {
-    showToast("Сайт работает, но GA4 пока не подключён. В script.js укажите свой Measurement ID.");
-    return;
-  }
+  if (analyticsInitialized || analyticsLoading) return;
+  analyticsLoading = true;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag("js", new Date());
   window.gtag("consent", "default", {
     analytics_storage: "granted",
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied"
   });
+  window.gtag("js", new Date());
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
 
-  const googleScript = document.createElement("script");
-  googleScript.async = true;
-  googleScript.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-  googleScript.onload = () => {
-    window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: true });
+  const containerScript = document.createElement("script");
+  containerScript.async = true;
+  containerScript.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
+  containerScript.onload = () => {
+    analyticsLoading = false;
     analyticsInitialized = true;
     while (pendingAnalyticsEvents.length) {
       const [name, params] = pendingAnalyticsEvents.shift();
       window.gtag("event", name, params);
     }
-    showToast("Google Analytics 4 подключён. Можно проверять события в отчёте реального времени.");
+    showToast("Контейнер Google Tag Manager загружен.");
   };
-  googleScript.onerror = () => showToast("Не удалось загрузить Google Analytics. Проверьте интернет и Measurement ID.");
-  document.head.appendChild(googleScript);
+  containerScript.onerror = () => {
+    analyticsLoading = false;
+    showToast("Не удалось загрузить Google Tag Manager.");
+  };
+  document.head.appendChild(containerScript);
 }
 
 function initializeMetrika() {
